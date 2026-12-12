@@ -1,13 +1,35 @@
 // ==========================================================================
-// 檢察事務官專攻版・刑法實務刷題大冒險 - 遊戲主邏輯 (app.js)
+// 檢察事務官專攻・刑法＆刑事訴訟法雙科刷題系統 - 主邏輯 (app.js)
 // ==========================================================================
 (function () {
   "use strict";
 
   const ALL_LAWS = window.LAW_DATA || [];
-  const STORAGE_KEY = "prosecutor_criminal_law_v1";
+  const STORAGE_KEY = "prosecutor_dual_exam_v1";
+
+  const SUBJECT_META = {
+    criminal: {
+      name: "刑法實務",
+      icon: "⚖️",
+      subtitle: "ROC Criminal Law · 實體法特訓",
+      badge: "檢察事務官・刑法實務專攻題庫",
+      title: "刑法實務特訓：精準定罪、沒收追徵、競合判斷！",
+      desc: "強化第10條立法解釋、沒收新制、想像競合、貪污瀆職、偽造文書準文書、妨害司法（偽證／湮滅證據）、加重詐欺與科技偵查電腦犯罪實務見解。",
+      mascot: "⚖️🔍📂"
+    },
+    procedure: {
+      name: "刑事訴訟法",
+      icon: "🔍",
+      subtitle: "Criminal Procedure · 偵查與證據特訓",
+      badge: "檢察事務官・刑事訴訟法專攻題庫",
+      title: "刑事訴訟法特訓：精通偵查職權、強制處分與傳聞法則！",
+      desc: "強化檢察事務官職權（第196-1、230、231條）、拘提逮捕與附帶搜索、無令狀搜索、羈押要件與期間、證據排除與傳聞法則例外、起訴與緩起訴處分實務爭點。",
+      mascot: "🔍⚖️📋"
+    }
+  };
 
   const state = {
+    subject: "criminal", // "criminal" or "procedure"
     part: "all",
     chapter: "all",
     starredOnly: false,
@@ -80,21 +102,46 @@
     return copy;
   }
 
+  function getSubjectLaws() {
+    return ALL_LAWS.filter((item) => item.subject === state.subject);
+  }
+
   function getActiveLaws() {
+    const subjectPool = getSubjectLaws();
     if (state.starredOnly) {
-      const starred = ALL_LAWS.filter((item) => state.starredIds.has(item.id));
+      const starred = subjectPool.filter((item) => state.starredIds.has(item.id));
       if (starred.length > 0) return starred;
     }
-    return ALL_LAWS.filter((item) => {
+    return subjectPool.filter((item) => {
       const matchPart = state.part === "all" || item.part === state.part;
       const matchChapter = state.chapter === "all" || item.chapter === state.chapter;
       return matchPart && matchChapter;
     });
   }
 
+  function updateSubjectThemeAndBanner() {
+    const meta = SUBJECT_META[state.subject];
+    document.body.className = `theme-${state.subject}`;
+
+    document.getElementById("brand-icon").textContent = meta.icon;
+    document.getElementById("brand-subtitle").textContent = meta.subtitle;
+    document.getElementById("hero-badge").textContent = `${meta.badge} (共 ${getSubjectLaws().length} 條)`;
+    document.getElementById("hero-title").textContent = meta.title;
+    document.getElementById("hero-desc").textContent = meta.desc;
+    document.getElementById("hero-mascot").textContent = meta.mascot;
+
+    document.querySelectorAll(".subject-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.subject === state.subject);
+    });
+  }
+
   function updateStatsUI() {
     document.getElementById("total-xp").textContent = state.xp;
-    document.getElementById("starred-count").textContent = state.starredIds.size;
+    document.getElementById("count-criminal").textContent = ALL_LAWS.filter((l) => l.subject === "criminal").length;
+    document.getElementById("count-procedure").textContent = ALL_LAWS.filter((l) => l.subject === "procedure").length;
+
+    const subjectStarredCount = getSubjectLaws().filter((l) => state.starredIds.has(l.id)).length;
+    document.getElementById("starred-count").textContent = subjectStarredCount;
 
     const level = Math.floor(state.xp / 200) + 1;
     const progressPct = ((state.xp % 200) / 200) * 100;
@@ -104,7 +151,7 @@
       "資深重案檢事官",
       "主任檢察事務官",
       "特偵組首席調查官",
-      "法學神探大法官"
+      "司法神探大法官"
     ];
     const titleName = titles[Math.min(level - 1, titles.length - 1)];
 
@@ -115,13 +162,14 @@
     starBtn.classList.toggle("active", state.starredOnly);
 
     const laws = getActiveLaws();
+    const subjName = SUBJECT_META[state.subject].name;
     const scopeEl = document.getElementById("scope-summary");
     if (state.starredOnly) {
-      scopeEl.textContent = `⭐ 易錯法條特訓 (${laws.length} 條)`;
+      scopeEl.textContent = `⭐ ${subjName}・易錯條文特訓 (${laws.length} 條)`;
     } else {
-      const pText = state.part === "all" ? "全法典（總則＋分則）" : state.part;
+      const pText = state.part === "all" ? "全部編別" : state.part;
       const cText = state.chapter === "all" ? "全部章節" : state.chapter;
-      scopeEl.textContent = `${pText} · ${cText} (${laws.length} 條)`;
+      scopeEl.textContent = `${subjName} · ${pText} · ${cText} (${laws.length} 條)`;
     }
   }
 
@@ -152,17 +200,19 @@
     if (target) target.classList.add("active");
   }
 
-  function initSelectors() {
+  function populatePartAndChapterSelectors() {
     const partSelect = document.getElementById("part-select");
     const chapterSelect = document.getElementById("chapter-select");
+    const subjectPool = getSubjectLaws();
 
-    const parts = [...new Set(ALL_LAWS.map((l) => l.part))];
+    const parts = [...new Set(subjectPool.map((l) => l.part))];
     partSelect.innerHTML =
-      `<option value="all">全部（總則＋分則）</option>` +
+      `<option value="all">全部編別</option>` +
       parts.map((p) => `<option value="${p}">${p}</option>`).join("");
+    state.part = "all";
 
     function populateChapters(partVal) {
-      const filtered = partVal === "all" ? ALL_LAWS : ALL_LAWS.filter((l) => l.part === partVal);
+      const filtered = partVal === "all" ? subjectPool : subjectPool.filter((l) => l.part === partVal);
       const chapters = [...new Set(filtered.map((l) => l.chapter))];
       chapterSelect.innerHTML =
         `<option value="all">全部章節</option>` +
@@ -172,30 +222,30 @@
 
     populateChapters("all");
 
-    partSelect.addEventListener("change", () => {
+    partSelect.onchange = () => {
       state.starredOnly = false;
       state.part = partSelect.value;
       populateChapters(state.part);
       updateStatsUI();
       refreshCurrentMode();
-    });
+    };
 
-    chapterSelect.addEventListener("change", () => {
+    chapterSelect.onchange = () => {
       state.starredOnly = false;
       state.chapter = chapterSelect.value;
       updateStatsUI();
       refreshCurrentMode();
-    });
+    };
+  }
 
-    document.getElementById("btn-starred-mode").addEventListener("click", () => {
-      if (!state.starredOnly && state.starredIds.size === 0) {
-        alert("目前還沒有收藏任何易錯法條喔！在測驗或法條卡中點擊「☆」即可加入特訓清單。");
-        return;
-      }
-      state.starredOnly = !state.starredOnly;
-      updateStatsUI();
-      refreshCurrentMode();
-    });
+  function switchSubject(newSubject) {
+    if (state.subject === newSubject) return;
+    state.subject = newSubject;
+    state.starredOnly = false;
+    updateSubjectThemeAndBanner();
+    populatePartAndChapterSelectors();
+    updateStatsUI();
+    refreshCurrentMode();
   }
 
   function refreshCurrentMode() {
@@ -206,14 +256,11 @@
   }
 
   // ========================================================================
-  // 模式一：構成要件＆實務快問快答 (Quiz)
+  // 模式一：快問快答 (Quiz)
   // ========================================================================
   function startQuiz() {
     const pool = getActiveLaws();
-    if (pool.length === 0) {
-      alert("找不到法條資料，請確認 laws.js 是否已正確上傳！");
-      return;
-    }
+    if (pool.length === 0) return;
     state.quizList = shuffle(pool);
     state.quizIndex = 0;
     state.quizScore = 0;
@@ -261,8 +308,9 @@
       starBtn.classList.toggle("starred", nowStar);
     };
 
-    const samePartDistractors = ALL_LAWS.filter((l) => l.id !== current.id && l.part === current.part);
-    const distractorPool = samePartDistractors.length >= 3 ? samePartDistractors : ALL_LAWS.filter((l) => l.id !== current.id);
+    const subjectPool = getSubjectLaws();
+    const samePartDistractors = subjectPool.filter((l) => l.id !== current.id && l.part === current.part);
+    const distractorPool = samePartDistractors.length >= 3 ? samePartDistractors : subjectPool.filter((l) => l.id !== current.id);
     const options = shuffle([current, ...shuffle(distractorPool).slice(0, 3)]);
 
     const optionsEl = document.getElementById("quiz-options");
@@ -273,7 +321,7 @@
     options.forEach((opt) => {
       const btn = document.createElement("button");
       btn.className = "option-btn";
-      btn.textContent = `刑法${opt.article}（${opt.crime}）`;
+      btn.textContent = `${opt.lawPrefix}${opt.article}（${opt.crime}）`;
       btn.onclick = () => handleQuizAnswer(btn, opt, current);
       optionsEl.appendChild(btn);
     });
@@ -283,7 +331,7 @@
     if (state.quizLocked) return;
     state.quizLocked = true;
 
-    const correctLabel = `刑法${currentLaw.article}（${currentLaw.crime}）`;
+    const correctLabel = `${currentLaw.lawPrefix}${currentLaw.article}（${currentLaw.crime}）`;
     document.querySelectorAll("#quiz-options .option-btn").forEach((b) => {
       b.disabled = true;
       if (b.textContent === correctLabel) b.classList.add("correct");
@@ -302,7 +350,7 @@
       feedbackEl.className = "feedback-banner success";
       feedbackEl.innerHTML = `
         <div>
-          <strong>🎉 定罪精準！刑法${currentLaw.article}【${currentLaw.crime}】(+${gained} 分)</strong>
+          <strong>🎉 判斷精準！${currentLaw.lawPrefix}${currentLaw.article}【${currentLaw.crime}】(+${gained} 分)</strong>
           <div class="fb-detail">⚖️ 實務考點：${kpText}</div>
         </div>
         <button class="btn-primary btn-sm" id="btn-quiz-next">下一題 →</button>
@@ -319,7 +367,7 @@
       feedbackEl.className = "feedback-banner error";
       feedbackEl.innerHTML = `
         <div>
-          <strong>❌ 正確條文：刑法${currentLaw.article}【${currentLaw.crime}】</strong>
+          <strong>❌ 正確條文：${currentLaw.lawPrefix}${currentLaw.article}【${currentLaw.crime}】</strong>
           <div class="fb-detail">⚖️ 實務考點：${kpText}</div>
         </div>
         <button class="btn-primary btn-sm" id="btn-quiz-next">下一題 →</button>
@@ -378,6 +426,7 @@
       starBtn.classList.toggle("starred", nowStar);
     };
 
+    const subjectPool = getSubjectLaws();
     const askArticle = Math.random() < 0.45 || !current.text.includes(current.blankKeyword);
     const sentenceEl = document.getElementById("blank-sentence");
     const promptEl = document.getElementById("blank-prompt-label");
@@ -385,16 +434,16 @@
     let optionStrings = [];
 
     if (askArticle) {
-      promptEl.textContent = `請選出【${current.crime}】所屬的正確刑法條號：`;
-      sentenceEl.innerHTML = `刑法 <span class="blank-slot-highlight">第 ？ 條</span>（${current.crime}）：${current.text}`;
+      promptEl.textContent = `請選出【${current.crime}】所屬的正確${current.lawPrefix}條號：`;
+      sentenceEl.innerHTML = `${current.lawPrefix} <span class="blank-slot-highlight">第 ？ 條</span>（${current.crime}）：${current.text}`;
       correctAnswer = current.article;
 
-      const otherArticles = shuffle(ALL_LAWS.filter((l) => l.article !== current.article))
+      const otherArticles = shuffle(subjectPool.filter((l) => l.article !== current.article))
         .slice(0, 3)
         .map((l) => l.article);
       optionStrings = shuffle([correctAnswer, ...otherArticles]);
     } else {
-      promptEl.textContent = `請選出刑法${current.article}【${current.crime}】條文中的核心構成要件：`;
+      promptEl.textContent = `請選出${current.lawPrefix}${current.article}【${current.crime}】條文中的關鍵要件：`;
       const masked = current.text.replace(
         current.blankKeyword,
         `<span class="blank-slot-highlight">（ ？ ）</span>`
@@ -403,7 +452,7 @@
       correctAnswer = current.blankKeyword;
 
       const otherKeywords = shuffle(
-        [...new Set(ALL_LAWS.map((l) => l.blankKeyword).filter((k) => k && k !== correctAnswer))]
+        [...new Set(subjectPool.map((l) => l.blankKeyword).filter((k) => k && k !== correctAnswer))]
       ).slice(0, 3);
       optionStrings = shuffle([correctAnswer, ...otherKeywords]);
     }
@@ -443,7 +492,7 @@
       feedbackEl.innerHTML = `
         <div>
           <strong>✍️ 填空完全正確！【${correctAnswer}】(+${gained} 分)</strong>
-          <div class="fb-detail">完整條號：刑法${currentLaw.article} ${currentLaw.crime}</div>
+          <div class="fb-detail">完整條號：${currentLaw.lawPrefix}${currentLaw.article} ${currentLaw.crime}</div>
         </div>
         <button class="btn-primary btn-sm" id="btn-blank-next">下一題 →</button>
       `;
@@ -460,7 +509,7 @@
       feedbackEl.innerHTML = `
         <div>
           <strong>❌ 正確答案是：【${correctAnswer}】</strong>
-          <div class="fb-detail">刑法${currentLaw.article} ${currentLaw.crime}：${currentLaw.keyPoints.join("、")}</div>
+          <div class="fb-detail">${currentLaw.lawPrefix}${currentLaw.article} ${currentLaw.crime}：${currentLaw.keyPoints.join("、")}</div>
         </div>
         <button class="btn-primary btn-sm" id="btn-blank-next">下一題 →</button>
       `;
@@ -474,7 +523,7 @@
   }
 
   // ========================================================================
-  // 模式三：罪名×追訴條件／刑度配對 (Match)
+  // 模式三：配對挑戰 (Match)
   // ========================================================================
   function startMatch() {
     const pool = shuffle(getActiveLaws()).slice(0, 6);
@@ -560,7 +609,7 @@
   }
 
   // ========================================================================
-  // 模式四：檢事官隨身法典＆3D記憶卡 (Study)
+  // 模式四：隨身法典＆3D記憶卡 (Study)
   // ========================================================================
   function startStudy() {
     switchView("study");
@@ -582,7 +631,7 @@
     cardEl.classList.remove("flipped");
 
     document.getElementById("fc-chapter").textContent = `${current.part} · ${current.chapter}`;
-    document.getElementById("fc-article").textContent = `刑法${current.article}`;
+    document.getElementById("fc-article").textContent = `${current.lawPrefix}${current.article}`;
     document.getElementById("fc-crime").textContent = current.crime;
     document.getElementById("fc-pros").textContent = current.prosecution;
 
@@ -609,8 +658,9 @@
 
   function renderLawTable(keyword) {
     const q = keyword.trim().toLowerCase();
+    const subjectPool = getSubjectLaws();
     const list = q
-      ? ALL_LAWS.filter(
+      ? subjectPool.filter(
           (l) =>
             l.article.toLowerCase().includes(q) ||
             l.crime.toLowerCase().includes(q) ||
@@ -684,6 +734,25 @@
       btn.addEventListener("click", () => switchView("lobby"));
     });
 
+    // 雙科切換按鈕
+    document.querySelectorAll(".subject-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchSubject(btn.dataset.subject);
+      });
+    });
+
+    // 易錯條文切換
+    document.getElementById("btn-starred-mode").addEventListener("click", () => {
+      const subjectStarredCount = getSubjectLaws().filter((l) => state.starredIds.has(l.id)).length;
+      if (!state.starredOnly && subjectStarredCount === 0) {
+        alert(`目前【${SUBJECT_META[state.subject].name}】還沒有收藏任何易錯條文喔！在測驗或法條卡中點擊「☆」即可加入。`);
+        return;
+      }
+      state.starredOnly = !state.starredOnly;
+      updateStatsUI();
+      refreshCurrentMode();
+    });
+
     document.querySelectorAll(".mode-card").forEach((card) => {
       card.addEventListener("click", () => {
         const mode = card.dataset.mode;
@@ -727,7 +796,8 @@
   }
 
   loadProgress();
-  initSelectors();
+  updateSubjectThemeAndBanner();
+  populatePartAndChapterSelectors();
   bindEvents();
   updateStatsUI();
 })();

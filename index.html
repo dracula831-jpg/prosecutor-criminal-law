@@ -3,40 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>檢察事務官專攻版・刑法實務刷題大冒險</title>
+  <title>檢察事務官專攻・刑法＆刑事訴訟法雙科刷題大冒險</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="theme-criminal">
   <div class="app-shell">
-    <!-- 頂部導覽與篩選列 -->
+    <!-- 頂部導覽與雙科切換列 -->
     <header class="topbar">
       <div class="brand" id="btn-home" title="回到大廳">
-        <div class="brand-logo">⚖️</div>
+        <div class="brand-logo" id="brand-icon">⚖️</div>
         <div class="brand-text">
-          <h1>檢察事務官專攻・刑法實務特訓</h1>
-          <span class="subtitle">Prosecutor Investigator · ROC Criminal Law</span>
+          <h1>檢察事務官・雙科實務刷題系統</h1>
+          <span class="subtitle" id="brand-subtitle">Criminal Law & Criminal Procedure</span>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div class="selector-group">
-          <label for="part-select">編別</label>
-          <select id="part-select"></select>
-        </div>
-        <div class="selector-group">
-          <label for="chapter-select">章節</label>
-          <select id="chapter-select"></select>
-        </div>
-        <button id="btn-starred-mode" class="btn-chip" title="只練習標記星號的易錯法條">
-          ⭐ 易錯法條 (<span id="starred-count">0</span>)
+      <!-- 雙科一鍵切換膠囊 -->
+      <div class="subject-switcher" role="tablist" aria-label="科目切換">
+        <button class="subject-btn active" data-subject="criminal" id="tab-subject-criminal">
+          ⚖️ 刑法實務 (<span id="count-criminal">0</span>)
+        </button>
+        <button class="subject-btn" data-subject="procedure" id="tab-subject-procedure">
+          🔍 刑事訴訟法 (<span id="count-procedure">0</span>)
         </button>
       </div>
 
       <div class="stats-bar">
-        <div class="stat-pill level-pill" title="累積偵查積分晉升官階">
+        <div class="stat-pill level-pill" title="雙科共用偵查積分晉升官階">
           <span class="stat-icon">🎖️</span>
           <div>
             <div class="stat-label" id="player-title">Lv.1 候補檢察事務官</div>
@@ -46,35 +42,54 @@
         <div class="stat-pill">
           <span class="stat-icon">📁</span>
           <div>
-            <div class="stat-label">偵查積分</div>
+            <div class="stat-label">總偵查積分</div>
             <div class="stat-value" id="total-xp">0</div>
           </div>
         </div>
       </div>
     </header>
 
+    <!-- 次級篩選控制列 -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <div class="selector-group">
+          <label for="part-select">編別</label>
+          <select id="part-select"></select>
+        </div>
+        <div class="selector-group">
+          <label for="chapter-select">章節</label>
+          <select id="chapter-select"></select>
+        </div>
+      </div>
+      <div class="filter-right">
+        <button id="btn-starred-mode" class="btn-chip" title="練習本科標記星號的易錯條文">
+          ⭐ 本科易錯條文 (<span id="starred-count">0</span>)
+        </button>
+      </div>
+    </div>
+
     <!-- 主內容區 -->
     <main id="main-container">
       <!-- 1. 遊戲大廳 Lobby -->
       <section id="view-lobby" class="view active">
-        <div class="hero-banner">
+        <div class="hero-banner" id="hero-banner">
           <div class="hero-content">
-            <span class="badge-tag">檢察事務官・偵查實務組專攻題庫 (共 70 條核心考點)</span>
-            <h2>精準定罪、沒收追徵、競合判斷一次到位！</h2>
-            <p>專為檢察事務官考試設計，強化<strong>第10條立法解釋、沒收新制、想像競合、貪污瀆職、偽造文書準文書、妨害司法（偽證／湮滅證據）、加重詐欺與科技偵查電腦犯罪</strong>實務見解。</p>
+            <span class="badge-tag" id="hero-badge">檢察事務官・偵查實務組專攻題庫</span>
+            <h2 id="hero-title">刑法實務特訓：精準定罪、沒收追徵、競合判斷！</h2>
+            <p id="hero-desc">強化第10條立法解釋、沒收新制、想像競合、貪污瀆職、偽造文書準文書、妨害司法（偽證／湮滅證據）、加重詐欺與科技偵查電腦犯罪實務見解。</p>
             <div class="current-scope-box">
               <span>目前特訓範圍：</span>
-              <strong id="scope-summary">全法典（總則＋分則）· 全部章節</strong>
+              <strong id="scope-summary">刑法 · 全部編章</strong>
             </div>
           </div>
-          <div class="hero-mascot">⚖️🔍📂</div>
+          <div class="hero-mascot" id="hero-mascot">⚖️🔍📂</div>
         </div>
 
         <div class="mode-grid">
           <article class="mode-card card-quiz" data-mode="quiz">
             <div class="mode-icon">🎯</div>
-            <h3>構成要件＆實務快問快答</h3>
-            <p>閱讀法條規範與偵查實務情境，精準判斷應論處的「條號與罪名」，答題後立即解析最高法院與實務爭點。</p>
+            <h3>構成／程序要件快問快答</h3>
+            <p>閱讀法條規範與偵查實務要件，精準判斷對應的「條號與罪名／程序制度」，答題後立即顯示檢事官辦案爭點解析。</p>
             <div class="mode-meta">
               <span>⚡ 連擊加分</span>
               <span>⚖️ 實務見解</span>
@@ -85,9 +100,9 @@
           <article class="mode-card card-blank" data-mode="blank">
             <div class="mode-icon">✍️</div>
             <h3>條號＆核心要件克漏字</h3>
-            <p>針對申論題與選擇題最常失分的「法條條號數字」與「構成要件關鍵字（如：電磁紀錄、第三人沒收）」進行精準填空。</p>
+            <p>針對申論題與選擇題最常失分的「法條條號數字」與「法定期間／核心構成要件關鍵字」進行精準填空。</p>
             <div class="mode-meta">
-              <span>🔢 條號精準度</span>
+              <span>🔢 條號與期間</span>
               <span>🔑 關鍵要件</span>
             </div>
             <button class="btn-primary">開始填空</button>
@@ -95,11 +110,11 @@
 
           <article class="mode-card card-match" data-mode="match">
             <div class="mode-icon">🧩</div>
-            <h3>罪名×追訴條件／刑度配對</h3>
-            <p>限時消消樂！快速配對「條號罪名」與「告訴乃論／非告訴乃論屬性及法定刑度」，訓練偵查分案反射直覺。</p>
+            <h3>罪名程序×追訴／期間配對</h3>
+            <p>限時消消樂！快速配對「條號與罪名／制度」與「告訴乃論屬性、法定刑度或令狀期間限制」，訓練反射直覺。</p>
             <div class="mode-meta">
               <span>⏱️ 限時競速</span>
-              <span>📋 追訴條件</span>
+              <span>📜 實務反射</span>
             </div>
             <button class="btn-primary">開始配對</button>
           </article>
@@ -107,7 +122,7 @@
           <article class="mode-card card-study" data-mode="study">
             <div class="mode-icon">📖</div>
             <h3>檢事官隨身法典＆3D記憶卡</h3>
-            <p>透過 3D 翻轉法條卡與完整實務解析總表預習，支援條號、罪名與關鍵字即時檢索，隨時標記易錯條文。</p>
+            <p>透過 3D 翻轉法條卡與完整實務解析總表預習，支援條號、罪名程序與關鍵字即時檢索，隨時收藏易錯條文。</p>
             <div class="mode-meta">
               <span>🃏 翻轉法條卡</span>
               <span>🔍 全文檢索</span>
@@ -117,7 +132,7 @@
         </div>
       </section>
 
-      <!-- 2. 構成要件快問快答 Quiz Mode -->
+      <!-- 2. 快問快答 Quiz Mode -->
       <section id="view-quiz" class="view">
         <div class="game-header">
           <button class="btn-back" data-back>← 返回大廳</button>
@@ -133,18 +148,18 @@
 
         <div class="question-card">
           <div class="q-top-row">
-            <span class="chapter-badge" id="quiz-chapter">分則 · 殺人罪</span>
-            <span class="pros-badge" id="quiz-pros">非告訴乃論</span>
-            <button class="btn-star-toggle" id="quiz-star" title="加入/移除易錯法條">☆</button>
+            <span class="chapter-badge" id="quiz-chapter"></span>
+            <span class="pros-badge" id="quiz-pros"></span>
+            <button class="btn-star-toggle" id="quiz-star" title="加入/移除易錯條文">☆</button>
           </div>
-          <p class="q-prompt-label">請判斷下列法條規範屬於何種罪名／法律概念：</p>
+          <p class="q-prompt-label" id="quiz-prompt-label">請判斷下列法條規範屬於何種罪名／程序制度：</p>
           <div class="q-law-text" id="quiz-law-text"></div>
           <div class="options-grid" id="quiz-options"></div>
           <div class="feedback-banner hidden" id="quiz-feedback"></div>
         </div>
       </section>
 
-      <!-- 3. 條號＆關鍵要件填空 Blank Mode -->
+      <!-- 3. 條號＆核心要件克漏字 Blank Mode -->
       <section id="view-blank" class="view">
         <div class="game-header">
           <button class="btn-back" data-back>← 返回大廳</button>
@@ -160,18 +175,18 @@
 
         <div class="question-card">
           <div class="q-top-row">
-            <span class="chapter-badge" id="blank-chapter">分則 · 竊盜罪</span>
-            <span class="pros-badge" id="blank-pros">非告訴乃論</span>
-            <button class="btn-star-toggle" id="blank-star" title="加入/移除易錯法條">☆</button>
+            <span class="chapter-badge" id="blank-chapter"></span>
+            <span class="pros-badge" id="blank-pros"></span>
+            <button class="btn-star-toggle" id="blank-star" title="加入/移除易錯條文">☆</button>
           </div>
-          <p class="q-prompt-label" id="blank-prompt-label">請選出正確的【法條條號】或【核心構成要件】：</p>
+          <p class="q-prompt-label" id="blank-prompt-label">請選出正確的【法條條號】或【關鍵要件】：</p>
           <div class="q-law-text blank-sentence" id="blank-sentence"></div>
           <div class="options-grid" id="blank-options"></div>
           <div class="feedback-banner hidden" id="blank-feedback"></div>
         </div>
       </section>
 
-      <!-- 4. 罪名×刑度／追訴配對 Match Mode -->
+      <!-- 4. 配對挑戰 Match Mode -->
       <section id="view-match" class="view">
         <div class="game-header">
           <button class="btn-back" data-back>← 返回大廳</button>
@@ -181,7 +196,7 @@
           </div>
           <button class="btn-secondary btn-sm" id="btn-match-restart">🔄 重新洗牌</button>
         </div>
-        <p class="match-instruction">點擊一張<strong>條號罪名卡</strong>與一張對應的<strong>追訴要件與法定效果卡</strong>進行配對！</p>
+        <p class="match-instruction">點擊一張<strong>條號罪名／制度卡</strong>與一張對應的<strong>追訴條件／法定效果卡</strong>進行配對！</p>
         <div class="match-board" id="match-board"></div>
       </section>
 
@@ -194,7 +209,7 @@
             <button class="tab-btn" data-study-tab="list">📋 實務重點總表</button>
           </div>
           <div class="search-wrap">
-            <input type="text" id="study-search" placeholder="🔍 搜尋條號、罪名或實務爭點..." />
+            <input type="text" id="study-search" placeholder="🔍 搜尋本科條號、罪名或爭點..." />
           </div>
         </div>
 
@@ -238,9 +253,9 @@
               <thead>
                 <tr>
                   <th style="width: 56px;">星號</th>
-                  <th style="width: 115px;">條號</th>
-                  <th style="width: 160px;">罪名／概念</th>
-                  <th style="width: 135px;">追訴／屬性</th>
+                  <th style="width: 120px;">條號</th>
+                  <th style="width: 165px;">罪名／程序制度</th>
+                  <th style="width: 135px;">權限／屬性</th>
                   <th>條文內容與檢事官實務考點</th>
                 </tr>
               </thead>
@@ -255,7 +270,7 @@
         <div class="result-card">
           <div class="result-trophy">🎖️</div>
           <h2>本輪偵查特訓完成！</h2>
-          <p class="result-subtitle">法條構成要件與實務爭點越熟練，申論定罪與選擇題作答就越快狠準！</p>
+          <p class="result-subtitle">刑法實體法與刑事訴訟程序法雙管齊下，上考場無懈可擊！</p>
 
           <div class="result-metrics">
             <div class="metric-box">
@@ -267,13 +282,13 @@
               <strong class="metric-value" id="res-accuracy">100%</strong>
             </div>
             <div class="metric-box">
-              <span class="metric-label">新增易錯法條</span>
+              <span class="metric-label">新增易錯條文</span>
               <strong class="metric-value" id="res-missed">0 條</strong>
             </div>
           </div>
 
           <div class="missed-review hidden" id="res-missed-box">
-            <h4>⭐ 已自動收錄至「易錯法條」特訓清單：</h4>
+            <h4>⭐ 已自動收錄至「本科易錯條文」特訓清單：</h4>
             <div class="missed-tags" id="res-missed-tags"></div>
           </div>
 
@@ -286,7 +301,7 @@
     </main>
 
     <footer class="footer">
-      <p>檢察事務官專攻版・刑法實務刷題大冒險 · 支援 GitHub Pages 免費靜態部署</p>
+      <p>檢察事務官專攻・刑法＆刑事訴訟法雙科實務刷題系統 · 支援 GitHub Pages 單一網址部署</p>
     </footer>
   </div>
 

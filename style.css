@@ -1,5 +1,5 @@
 /* ==========================================================================
-   檢察事務官專攻版・刑法實務刷題大冒險 - 樣式表 (style.css)
+   檢察事務官專攻・刑法＆刑事訴訟法雙科刷題系統 - 樣式表 (style.css)
    ========================================================================== */
 :root {
   --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 45%, #eef2ff 100%);
@@ -7,11 +7,12 @@
   --surface-soft: #f8fafc;
   --text-main: #0f172a;
   --text-muted: #475569;
-  --navy: #1e3a8a;
-  --navy-dark: #0f172a;
+  --primary: #1e3a8a;
+  --primary-dark: #172554;
+  --primary-soft: #dbeafe;
+  --hero-gradient: linear-gradient(125deg, #090d16 0%, #172554 55%, #1e3a8a 100%);
   --gold: #b45309;
   --gold-bright: #d97706;
-  --accent: #2563eb;
   --success: #059669;
   --danger: #dc2626;
   --border: #cbd5e1;
@@ -20,6 +21,15 @@
   --shadow-lg: 0 18px 38px rgba(15, 23, 42, 0.14);
   --radius-lg: 20px;
   --radius-md: 14px;
+}
+
+/* 刑事訴訟法主題配色切換 */
+body.theme-procedure {
+  --bg-gradient: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 48%, #eef2ff 100%);
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-soft: #ccfbf1;
+  --hero-gradient: linear-gradient(125deg, #042f2e 0%, #115e59 55%, #0369a1 100%);
 }
 
 * {
@@ -34,6 +44,7 @@ body {
   color: var(--text-main);
   min-height: 100vh;
   line-height: 1.6;
+  transition: background 0.3s ease;
 }
 
 .app-shell {
@@ -57,7 +68,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .brand {
@@ -72,17 +83,18 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
   display: grid;
   place-items: center;
   font-size: 25px;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+  transition: background 0.3s ease;
 }
 
 .brand-text h1 {
-  font-size: 1.22rem;
+  font-size: 1.2rem;
   font-weight: 900;
-  color: var(--navy-dark);
+  color: var(--text-main);
   letter-spacing: 0.4px;
 }
 
@@ -93,68 +105,47 @@ body {
   display: block;
 }
 
-.controls-bar {
+/* Subject Switcher Tabs */
+.subject-switcher {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.selector-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-soft);
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
-
-.selector-group label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.selector-group select {
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-main);
-  cursor: pointer;
-  outline: none;
-  max-width: 230px;
-}
-
-.btn-chip {
-  border: 2px solid #fcd34d;
-  background: #fffbeb;
-  color: #b45309;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.86rem;
-  padding: 7px 14px;
+  background: #f1f5f9;
+  padding: 5px;
   border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  border: 1px solid var(--border);
+  gap: 4px;
 }
 
-.btn-chip:hover {
-  background: #fef3c7;
+.subject-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  transition: all 0.22s ease;
 }
 
-.btn-chip.active {
-  background: #d97706;
-  border-color: #b45309;
+.subject-btn:hover:not(.active) {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.subject-btn.active[data-subject="criminal"] {
+  background: linear-gradient(135deg, #172554, #1e3a8a);
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+}
+
+.subject-btn.active[data-subject="procedure"] {
+  background: linear-gradient(135deg, #115e59, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }
 
 .stats-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .stat-pill {
@@ -181,11 +172,11 @@ body {
   font-family: "JetBrains Mono", monospace;
   font-size: 1.02rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--primary);
 }
 
 .xp-track {
-  width: 96px;
+  width: 92px;
   height: 6px;
   background: #cbd5e1;
   border-radius: 999px;
@@ -195,9 +186,82 @@ body {
 
 .xp-fill {
   height: 100%;
-  background: linear-gradient(90deg, #1e3a8a, #d97706);
+  background: linear-gradient(90deg, var(--primary), var(--gold-bright));
   border-radius: 999px;
   transition: width 0.35s ease;
+}
+
+/* Filter Bar */
+.filter-bar {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.filter-left, .filter-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-soft);
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.selector-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.selector-group select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+  max-width: 240px;
+}
+
+.btn-chip {
+  border: 2px solid #fcd34d;
+  background: #fffbeb;
+  color: #b45309;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-chip:hover {
+  background: #fef3c7;
+}
+
+.btn-chip.active {
+  background: #d97706;
+  border-color: #b45309;
+  color: #ffffff;
 }
 
 /* Views */
@@ -221,7 +285,7 @@ body {
 
 /* Hero Banner */
 .hero-banner {
-  background: linear-gradient(125deg, #090d16 0%, #172554 55%, #1e3a8a 100%);
+  background: var(--hero-gradient);
   color: #ffffff;
   border-radius: var(--radius-lg);
   padding: 28px 34px;
@@ -232,6 +296,7 @@ body {
   box-shadow: var(--shadow-md);
   margin-bottom: 26px;
   border-bottom: 4px solid #d97706;
+  transition: background 0.3s ease;
 }
 
 .badge-tag {
@@ -247,15 +312,15 @@ body {
 }
 
 .hero-content h2 {
-  font-size: 1.76rem;
+  font-size: 1.72rem;
   font-weight: 900;
   margin-bottom: 8px;
 }
 
 .hero-content p {
-  font-size: 0.96rem;
-  opacity: 0.92;
-  max-width: 660px;
+  font-size: 0.95rem;
+  opacity: 0.94;
+  max-width: 670px;
   margin-bottom: 16px;
 }
 
@@ -263,7 +328,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.15);
   padding: 8px 16px;
   border-radius: 12px;
   font-size: 0.92rem;
@@ -309,7 +374,7 @@ body {
   margin-bottom: 14px;
 }
 
-.card-quiz .mode-icon { background: #dbeafe; }
+.card-quiz .mode-icon { background: var(--primary-soft); }
 .card-blank .mode-icon { background: #fef3c7; }
 .card-match .mode-icon { background: #d1fae5; }
 .card-study .mode-icon { background: #e0e7ff; }
@@ -317,7 +382,7 @@ body {
 .mode-card h3 {
   font-size: 1.18rem;
   font-weight: 900;
-  color: var(--navy-dark);
+  color: var(--text-main);
   margin-bottom: 8px;
 }
 
@@ -352,24 +417,24 @@ button {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #172554, #1d4ed8);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
   color: #ffffff;
   font-weight: 700;
   font-size: 0.95rem;
   padding: 12px 18px;
   border-radius: 12px;
-  box-shadow: 0 6px 14px rgba(29, 78, 216, 0.26);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
   background: #f1f5f9;
-  color: var(--navy);
+  color: var(--primary-dark);
   font-weight: 700;
   font-size: 0.94rem;
   padding: 11px 18px;
@@ -440,7 +505,7 @@ button {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #172554, #2563eb);
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary));
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -456,7 +521,7 @@ button {
 .score-box strong {
   font-family: "JetBrains Mono", monospace;
   font-size: 1.18rem;
-  color: var(--navy);
+  color: var(--primary);
 }
 
 .question-card {
@@ -478,8 +543,8 @@ button {
 }
 
 .chapter-badge {
-  background: #eff6ff;
-  color: #1e40af;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
   font-weight: 700;
   padding: 5px 14px;
   border-radius: 999px;
@@ -522,13 +587,13 @@ button {
 }
 
 .q-law-text {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--text-main);
   background: var(--surface-soft);
   padding: 20px 24px;
   border-radius: var(--radius-md);
-  border-left: 5px solid var(--navy);
+  border-left: 5px solid var(--primary);
   margin-bottom: 22px;
   line-height: 1.75;
 }
@@ -556,7 +621,7 @@ button {
   border: 2px solid var(--border);
   border-radius: 14px;
   padding: 15px 18px;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   font-weight: 700;
   color: var(--text-main);
   text-align: left;
@@ -564,8 +629,8 @@ button {
 }
 
 .option-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: #eff6ff;
+  border-color: var(--primary);
+  background: var(--surface-soft);
   transform: translateY(-2px);
 }
 
@@ -656,10 +721,10 @@ button {
 }
 
 .match-card.type-crime {
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 900;
-  color: var(--navy);
-  background: #f8fafc;
+  color: var(--primary-dark);
+  background: var(--surface-soft);
 }
 
 .match-card.type-info {
@@ -670,7 +735,7 @@ button {
 
 .match-card:hover:not(.matched) {
   transform: translateY(-3px);
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 
 .match-card.selected {
@@ -717,7 +782,7 @@ button {
 }
 
 .tab-btn.active {
-  background: var(--navy);
+  background: var(--primary-dark);
   color: #ffffff;
 }
 
@@ -776,8 +841,8 @@ button {
 
 .flashcard-back {
   transform: rotateY(180deg);
-  background: linear-gradient(145deg, #ffffff, #eff6ff);
-  border-color: #93c5fd;
+  background: linear-gradient(145deg, #ffffff, var(--surface-soft));
+  border-color: var(--primary);
   align-items: stretch;
 }
 
@@ -792,8 +857,8 @@ button {
 .fc-chapter-tag {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--navy);
-  background: #dbeafe;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
   padding: 4px 12px;
   border-radius: 999px;
 }
@@ -806,9 +871,9 @@ button {
 }
 
 .fc-crime {
-  font-size: 2.05rem;
+  font-size: 2.02rem;
   font-weight: 900;
-  color: var(--navy-dark);
+  color: var(--text-main);
   text-align: center;
 }
 
@@ -837,7 +902,7 @@ button {
   background: #ffffff;
   padding: 14px 16px;
   border-radius: 12px;
-  border-left: 4px solid var(--navy);
+  border-left: 4px solid var(--primary);
   line-height: 1.65;
   max-height: 165px;
   overflow-y: auto;
@@ -850,8 +915,8 @@ button {
 }
 
 .fc-keypoints span {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
   font-size: 0.81rem;
   font-weight: 700;
   padding: 4px 10px;
@@ -904,7 +969,7 @@ button {
 .table-article {
   font-family: "JetBrains Mono", "Noto Sans TC", sans-serif;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--primary-dark);
 }
 
 .table-crime {
@@ -915,7 +980,7 @@ button {
 .table-kp {
   margin-top: 6px;
   font-size: 0.82rem;
-  color: #1d4ed8;
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -971,7 +1036,7 @@ button {
 .metric-value {
   font-family: "JetBrains Mono", monospace;
   font-size: 1.35rem;
-  color: var(--navy);
+  color: var(--primary-dark);
 }
 
 .missed-review {
