@@ -210,6 +210,10 @@
   // ========================================================================
   function startQuiz() {
     const pool = getActiveLaws();
+    if (pool.length === 0) {
+      alert("找不到法條資料，請確認 laws.js 是否已正確上傳！");
+      return;
+    }
     state.quizList = shuffle(pool);
     state.quizIndex = 0;
     state.quizScore = 0;
@@ -334,6 +338,7 @@
   // ========================================================================
   function startBlank() {
     const pool = getActiveLaws();
+    if (pool.length === 0) return;
     state.blankList = shuffle(pool);
     state.blankIndex = 0;
     state.blankScore = 0;
@@ -473,6 +478,7 @@
   // ========================================================================
   function startMatch() {
     const pool = shuffle(getActiveLaws()).slice(0, 6);
+    if (pool.length === 0) return;
     state.matchTotalPairs = pool.length;
     state.matchMatchedPairs = 0;
     state.matchSelected = null;
@@ -491,15 +497,13 @@
         uid: `${item.id}-c`,
         lawObj: item,
         type: "crime",
-        text: `${item.article}
-${item.crime}`
+        html: `${item.article}<br/>${item.crime}`
       });
       cards.push({
         uid: `${item.id}-i`,
         lawObj: item,
         type: "info",
-        text: `【${item.prosecution}】
-${item.penalty}`
+        html: `【${item.prosecution}】<br/>${item.penalty}`
       });
     });
 
@@ -509,8 +513,7 @@ ${item.penalty}`
     shuffle(cards).forEach((card) => {
       const el = document.createElement("div");
       el.className = `match-card type-${card.type}`;
-      el.innerHTML = card.text.replace(/
-/g, "<br/>");
+      el.innerHTML = card.html;
       el.onclick = () => handleMatchCardClick(el, card);
       boardEl.appendChild(el);
     });
@@ -569,6 +572,7 @@ ${item.penalty}`
 
   function renderFlashcard() {
     const laws = getActiveLaws();
+    if (laws.length === 0) return;
     if (state.fcIndex >= laws.length) state.fcIndex = 0;
     if (state.fcIndex < 0) state.fcIndex = laws.length - 1;
 
